@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beziehungscheck – Ist meine Beziehung noch zu retten?</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Montserrat', sans-serif; background: #1D2414; color: #f2eee8; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+.wrap { max-width: 660px; width: 100%; background: #414d3f; border-radius: 16px; padding: 2.5rem 2rem; box-shadow: 0 4px 32px rgba(0,0,0,0.4); }
+.logo-text { font-size: 11px; letter-spacing: .15em; color: #ccb583; margin-bottom: 2rem; text-align: center; text-transform: uppercase; font-weight: 500; }
+.screen { display: none; }
+.screen.active { display: block; }
+.badge { display: inline-block; font-size: 10px; letter-spacing: .1em; padding: 5px 16px; border-radius: 20px; background: transparent; color: #ccb583; border: 1px solid #ccb583; margin-bottom: 1.2rem; text-transform: uppercase; font-weight: 500; }
+h1 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 400; color: #f2eee8; line-height: 1.4; margin-bottom: .85rem; }
+.sub { font-size: 14px; color: #c8c4bc; line-height: 1.8; margin-bottom: 1.25rem; font-weight: 300; }
+.field-label { font-size: 11px; color: #ccb583; margin-bottom: .4rem; margin-top: .85rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+.field-input { width: 100%; padding: 13px 16px; border: 1px solid rgba(204,181,131,0.4); border-radius: 10px; font-size: 14px; background: rgba(29,36,20,0.7); color: #f2eee8; font-family: 'Montserrat', sans-serif; font-weight: 300; }
+.field-input:focus { outline: none; border-color: #ccb583; }
+.field-input::placeholder { color: #666; }
+.err-msg { font-size: 12px; color: #e8b4a0; margin-top: .5rem; display: none; }
+.btn-primary { display: block; width: 100%; padding: 15px; background: #ccb583; color: #1D2414; border: none; border-radius: 12px; font-size: 13px; cursor: pointer; margin-top: 1.25rem; font-family: 'Montserrat', sans-serif; text-align: center; text-decoration: none; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.btn-primary:hover { background: #f2eee8; }
+.btn-sec { display: block; width: 100%; padding: 13px; background: transparent; border: 1px solid rgba(204,181,131,0.4); border-radius: 12px; font-size: 12px; color: #ccb583; cursor: pointer; margin-top: .75rem; font-family: 'Montserrat', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.btn-sec:hover { background: rgba(204,181,131,0.08); }
+.pbar-wrap { height: 2px; background: rgba(242,238,232,0.12); border-radius: 2px; margin-bottom: 2rem; }
+.pbar-fill { height: 100%; border-radius: 2px; background: #ccb583; transition: width .5s ease; }
+.qnum { font-size: 10px; color: #ccb583; letter-spacing: .12em; margin-bottom: .6rem; text-transform: uppercase; font-weight: 500; }
+
+/* Spiegelung - goldener Kasten */
+.mirror-box { display: none; background: rgba(204,181,131,0.12); border: 1px solid #ccb583; border-radius: 12px; padding: 18px 22px; margin-bottom: 1.75rem; }
+.mirror-box.show { display: block; }
+.mirror-label { font-size: 10px; color: #ccb583; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin-bottom: .6rem; }
+.mirror-text { font-size: 14px; color: #f2eee8; line-height: 1.85; font-style: italic; font-weight: 300; }
+
+/* Frage */
+.qtext { font-family: 'Playfair Display', serif; font-size: 20px; color: #f2eee8; line-height: 1.6; margin-bottom: 1.5rem; }
+
+.ans-btn { display: block; width: 100%; text-align: left; padding: 14px 18px; margin-bottom: 10px; background: rgba(29,36,20,0.45); border: 1px solid rgba(204,181,131,0.25); border-radius: 12px; font-size: 14px; color: #f2eee8; cursor: pointer; transition: all .2s; line-height: 1.5; font-family: 'Montserrat', sans-serif; font-weight: 300; }
+.ans-btn:hover { background: rgba(204,181,131,0.08); border-color: rgba(204,181,131,0.6); }
+.ans-btn.sel { background: rgba(204,181,131,0.15); border-color: #ccb583; color: #ccb583; }
+.open-label { font-size: 11px; color: #ccb583; margin-bottom: .5rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+.open-input { width: 100%; padding: 13px 16px; border: 1px solid rgba(204,181,131,0.4); border-radius: 10px; font-size: 14px; background: rgba(29,36,20,0.6); color: #f2eee8; resize: vertical; min-height: 120px; font-family: 'Montserrat', sans-serif; font-weight: 300; line-height: 1.7; }
+.open-input:focus { outline: none; border-color: #ccb583; }
+.open-input::placeholder { color: #666; }
+.char-hint { font-size: 11px; color: #888; margin: .4rem 0 1rem; }
+.char-hint.warn { color: #e8b4a0; }
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; }
+.back-btn { font-size: 11px; color: #888; background: none; border: none; cursor: pointer; letter-spacing: .06em; font-family: 'Montserrat', sans-serif; }
+.back-btn:hover { color: #ccb583; }
+.loading { text-align: center; padding: 4rem 1rem; }
+.dots span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ccb583; margin: 0 4px; animation: bounce .9s infinite; }
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-9px)} }
+.loading-text { font-size: 13px; color: #c8c4bc; margin-top: 1.5rem; font-style: italic; font-weight: 300; letter-spacing: .04em; }
+.report-badge { display: inline-block; font-size: 10px; letter-spacing: .1em; padding: 5px 16px; border-radius: 20px; background: transparent; border: 1px solid #ccb583; color: #ccb583; margin-bottom: 1.2rem; text-transform: uppercase; font-weight: 500; }
+.report-title { font-family: 'Playfair Display', serif; font-size: 26px; color: #f2eee8; margin-bottom: 1.5rem; line-height: 1.4; font-weight: 400; }
+.report-section { margin-bottom: 1.75rem; }
+.report-section-title { font-size: 10px; color: #ccb583; margin-bottom: .6rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; }
+.report-body { font-size: 14px; color: #c8c4bc; line-height: 1.9; font-weight: 300; }
+.divider { height: 1px; background: rgba(204,181,131,0.15); margin: 1.5rem 0; }
+.cta-box { background: rgba(29,36,20,0.8); border: 1px solid #ccb583; border-radius: 14px; padding: 2rem 1.75rem; margin-top: 2.5rem; text-align: center; }
+.cta-title { font-family: 'Playfair Display', serif; font-size: 20px; color: #ccb583; margin-bottom: 1rem; line-height: 1.45; font-style: italic; }
+.cta-text { font-size: 14px; color: #f2eee8; line-height: 1.9; margin-bottom: 1.5rem; font-weight: 300; text-align: left; }
+.cta-note { font-size: 11px; color: #888; margin-top: .75rem; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo-text">Sylvia A. Wenniges &nbsp;·&nbsp; Beziehungsexpertin</div>
+
+  <!-- SCREEN 0: Vorname -->
+  <div class="screen active" id="s0">
+    <div class="badge">Exklusiv für Dich</div>
+    <h1>Ist meine Beziehung noch zu retten?</h1>
+    <p class="sub">Dieser Beziehungscheck zeigt Dir, wo Deine Beziehung gerade wirklich steht, was Dich innerlich antreibt und was Dich unbewusst zurückhält.</p>
+    <p class="sub">Nimm Dir 10 Minuten Zeit, sei ehrlich mit Dir, und Deine persönliche Auswertung wartet am Ende.</p>
+    <div class="field-label">Dein Vorname</div>
+    <input class="field-input" type="text" id="d-name" placeholder="z. B. Maria" maxlength="50">
+    <div class="err-msg" id="d-err">Bitte gib Deinen Vornamen ein.</div>
+    <button class="btn-primary" onclick="submitData()">Zum Test</button>
+  </div>
+
+  <!-- SCREEN 1: Fragen -->
+  <div class="screen" id="s1">
+    <div class="pbar-wrap"><div class="pbar-fill" id="pbar"></div></div>
+    <div class="qnum" id="qnum"></div>
+
+    <!-- 1. SPIEGELUNG (zur vorherigen Antwort) -->
+    <div class="mirror-box" id="mirror-box">
+      <div class="mirror-label">Zu Deiner Antwort ...</div>
+      <div class="mirror-text" id="mirror-text"></div>
+    </div>
+
+    <!-- 2. NEUE FRAGE -->
+    <div class="qtext" id="qtext"></div>
+
+    <!-- 3. ANTWORTMÖGLICHKEITEN -->
+    <div id="ans-area"></div>
+
+    <div class="nav-row">
+      <button class="back-btn" id="back-btn" onclick="goBack()" style="visibility:hidden">← Zurück</button>
+      <span style="font-size:11px;color:#666;letter-spacing:.04em">Wähle Deine Antwort</span>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Ladescreen -->
+  <div class="screen" id="s2">
+    <div class="loading">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <div class="loading-text" id="loading-text">Deine persönliche Auswertung wird erstellt...</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Bericht -->
+  <div class="screen" id="s3">
+    <div class="report-badge" id="rep-badge"></div>
+    <div class="report-title" id="rep-title"></div>
+    <div id="rep-body"></div>
+    <div class="cta-box">
+      <div class="cta-title" id="cta-title"></div>
+      <div class="cta-text" id="cta-text"></div>
+      <a href="https://calendly.com/tamara-home/get-in-touch-call" target="_blank" class="btn-primary" style="max-width:400px;margin:0 auto 12px;display:block">Mein kostenfreies Gespräch buchen.</a>
+      <div class="cta-note">Kostenfreies 15-Minuten-Gespräch. Kein Verkaufsdruck. Nur Klarheit.</div>
+      <button class="btn-sec" style="max-width:400px;margin:.75rem auto 0" onclick="restart()">Test neu starten</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var userName="", answers=[], scores={P:0,W:0,S:0,L:0}, currentQ=0;
+var MIN_CHARS=30;
+
+var questions=[
+  {type:"choice",text:"Wenn Du ganz ehrlich bist: Glaubst Du noch daran, dass sich etwas in Deiner Beziehung grundlegend verändern kann?",
+   answers:[
+     {t:"Ja, tief in mir glaube ich daran. Aber ich weiß nicht wie.",s:"P"},
+     {t:"Manchmal ja, manchmal nein. Es schwankt täglich.",s:"W"},
+     {t:"Ich glaube eher daran, dass ich mich verändern muss, nicht die Beziehung.",s:"S"},
+     {t:"Ehrlich gesagt immer weniger. Die Hoffnung schwindet.",s:"L"}
+   ],
+   mirror:["Dieser Funken Glaube in Dir ist kein Zufall. Er zeigt, dass in Dir noch etwas lebendig ist, das sich nicht aufgeben will. Das ist der Ausgangspunkt für echte Veränderung.",
+           "Dieses Schwanken ist so menschlich. Es zeigt, dass Du noch mitten im Prozess bist, noch suchst, noch fühlst. Das ist kein Zeichen von Schwäche.",
+           "Diese Ehrlichkeit Dir selbst gegenüber ist bemerkenswert. Frauen, die erkennen, dass Veränderung bei ihnen beginnt, haben oft den tiefsten Durchbruch vor sich.",
+           "Diese schwindende Hoffnung trägt ein Gewicht, das ich spüren kann. Manchmal ist Loslassen der Glaube nicht, dass es besser wird, sondern dass Du auch ohne ihn gut bist."]
+  },
+  {type:"choice",text:"Wie ist die Verbindung zwischen Dir und Deinem Partner in letzter Zeit?",
+   answers:[
+     {t:"Wir haben noch Momente echter Nähe, auch wenn vieles schwer ist.",s:"P"},
+     {t:"Mal nah, mal völlig fremd. Ich weiß nie, was mich erwartet.",s:"W"},
+     {t:"Ich merke, dass ich mich selbst verloren habe in dieser Verbindung.",s:"S"},
+     {t:"Wir leben nebeneinander her. Die Verbindung fühlt sich abgeschnitten an.",s:"L"}
+   ],
+   mirror:["Diese Momente echter Nähe sind kostbar. Sie zeigen, dass unter allem Schmerz noch eine Verbindung existiert, die nicht komplett erloschen ist.",
+           "Diese Unvorhersehbarkeit zehrt an Deinen Nerven und Deiner Seele. Dein Nervensystem ist in Dauerbereitschaft, immer auf der Hut.",
+           "Sich selbst zu verlieren in einer Beziehung ist eines der schmerzhaftesten Dinge, die einer Frau passieren können. Es ist gleichzeitig der Hinweis, wo Dein Weg beginnt.",
+           "Dieses Nebeneinander-Herleben ist oft stiller als Streit, aber nicht weniger schmerzhaft. Manchmal ist Stille das lauteste Zeichen."]
+  },
+  {type:"open",text:"Was hat sich in Deiner Beziehung in den letzten Monaten verändert, und wie fühlt sich das für Dich an?",
+   mirror:"Was Du gerade beschreibst, gibt mir ein tiefes Bild davon, wo Du gerade wirklich stehst. Das fließt direkt in Deine Auswertung ein."
+  },
+  {type:"choice",text:"Wenn ihr Streit habt oder Spannungen entstehen, was passiert danach?",
+   answers:[
+     {t:"Wir finden meistens wieder zueinander, auch wenn es Zeit braucht.",s:"P"},
+     {t:"Es bleibt ungelöst. Wir vermeiden das Thema und machen weiter.",s:"W"},
+     {t:"Ich mache mich klein oder gebe nach, nur damit Frieden herrscht.",s:"S"},
+     {t:"Es wiederholt sich immer wieder. Nichts ändert sich wirklich.",s:"L"}
+   ],
+   mirror:["Diese Fähigkeit, wieder zueinanderzufinden, ist nicht selbstverständlich. Sie zeigt, dass es in Eurer Beziehung noch einen Weg zurück gibt.",
+           "Dieses Vermeiden ist ein stiller Friedensvertrag, der keinen echten Frieden bringt. Die ungelösten Themen stapeln sich, bis der Druck zu groß wird.",
+           "Dieses Kleiner-Werden kostet Dich jedes Mal ein Stück von Dir selbst. Frieden, der auf Selbstverleugnung beruht, ist kein echter Frieden.",
+           "Diese Wiederholung ist erschöpfend. Wenn sich nichts verändert, egal wie oft man es versucht, ist das ein wichtiges Signal, das gehört werden will."]
+  },
+  {type:"choice",text:"Wie denkst Du über Deine Zukunft, wenn Du sie Dir vorstellst?",
+   answers:[
+     {t:"Ich sehe uns beide darin, aber wir müssen uns verändern.",s:"P"},
+     {t:"Ich sehe zwei mögliche Zukünfte und weiß nicht, welche die richtige ist.",s:"W"},
+     {t:"Ich sehe vor allem mich, wie ich zu mir selbst finde.",s:"S"},
+     {t:"Ich sehe mich, aber er kommt in diesem Bild immer seltener vor.",s:"L"}
+   ],
+   mirror:["Diese Zukunftsvision, in der ihr beide vorkommt, zeigt, dass Du noch an ein gemeinsames Morgen glaubst. Das ist mehr wert, als Du vielleicht gerade erkennst.",
+           "Diese zwei Zukünfte, die Du siehst, sind kein Zeichen von Schwäche. Sie zeigen, dass Du an einem echten Scheideweg stehst, bewusst und aufmerksam.",
+           "Diese Zukunft, in der Du Dir selbst begegnest, ist kein Rückschritt. Sie ist oft der mutigste erste Schritt überhaupt.",
+           "Wenn jemand aus unserem inneren Zukunftsbild verschwindet, dann spricht unsere tiefste Weisheit. Leise, aber klar."]
+  },
+  {type:"open",text:"Was bräuchtest Du, damit Du Dich in Deiner Beziehung wirklich sicher und geliebt fühlst? Und bekommst Du das gerade?",
+   mirror:"Diese Antwort zeigt mir, was Dein Herz wirklich braucht und was vielleicht noch fehlt. Das ist entscheidend für Deine Auswertung."
+  },
+  {type:"choice",text:"Wie gehst Du mit Deinen eigenen Bedürfnissen in dieser Beziehung um?",
+   answers:[
+     {t:"Ich spreche sie aus, auch wenn es schwer ist.",s:"P"},
+     {t:"Ich weiß oft gar nicht mehr, was ich brauche.",s:"W"},
+     {t:"Ich stelle sie zurück, weil seine Bedürfnisse lauter sind.",s:"S"},
+     {t:"Ich habe aufgehört, sie zu erwähnen. Es lohnt sich nicht.",s:"L"}
+   ],
+   mirror:["Diese Bereitschaft, Deine Bedürfnisse auszusprechen, auch wenn es schwer ist, ist eine Form von Mut und Selbstrespekt.",
+           "Wenn wir nicht mehr wissen, was wir brauchen, haben wir uns oft schon lange selbst zurückgestellt. Das braucht jetzt Aufmerksamkeit.",
+           "Dieses Zurückstellen hat einen Namen: Selbstaufgabe. Sie geschieht so leise, dass wir sie oft erst bemerken, wenn wir uns kaum noch wiedererkennen.",
+           "Dieses Aufhören ist erschöpfte Weisheit. Es sagt: Ich habe genug versucht. Das verdient Anerkennung, keine Verurteilung."]
+  },
+  {type:"choice",text:"Was hält Dich gerade noch in dieser Beziehung?",
+   answers:[
+     {t:"Echte Liebe und der Glaube, dass wir es schaffen können.",s:"P"},
+     {t:"Ich weiß es ehrlich gesagt nicht mehr genau.",s:"W"},
+     {t:"Angst vor dem Alleinsein oder davor, alles aufzugeben.",s:"S"},
+     {t:"Gewohnheit, gemeinsame Geschichte, aber keine echte Verbindung mehr.",s:"L"}
+   ],
+   mirror:["Wenn echte Liebe noch da ist, dann ist das kein kleines Ding. Sie allein verändert nicht alles, aber sie ist der Boden, auf dem Veränderung wachsen kann.",
+           "Dieses Nicht-mehr-Wissen ist kein Versagen. Es ist Ehrlichkeit. Und Ehrlichkeit ist der Anfang von Klarheit.",
+           "Diese Angst ist so menschlich. Und gleichzeitig: Angst ist ein schlechter Kompass für Entscheidungen, die das Herz betreffen.",
+           "Gewohnheit und Geschichte sind real. Aber sie allein halten keine Beziehung lebendig. Irgendwann fragt das Herz: Ist das alles?"]
+  },
+  {type:"open",text:"Was hast Du Dir von dieser Beziehung gewünscht, als sie begann, und was davon ist heute noch da?",
+   mirror:"Diese letzte Antwort ist das Herzstück Deiner Auswertung. Sie zeigt den Abstand zwischen Deinem Traum und Deiner Realität, und was das für Deinen Weg bedeutet."
+  }
+];
+
+var profiles={
+  P:{badge:"Deine Beziehung hat echtes Potenzial",title:"Du stehst nicht am Ende. Du stehst vor einem Neuanfang.",
+     sections:[
+       {h:"Was Deine Antworten zeigen",t:"In allem, was Du geteilt hast, leuchtet etwas durch: ein echter Glaube, eine echte Verbindung, eine echte Bereitschaft. Deine Beziehung trägt Schmerz, ja. Aber sie trägt auch noch das, woraus Transformation entstehen kann: ein Fundament, das noch nicht vollständig erodiert ist."},
+       {h:"Was gerade wirklich passiert",t:"Das Schwere in Deiner Beziehung ist kein Zeichen, dass es vorbei ist. Es ist oft das Zeichen, dass eine alte Version Eurer Beziehung zu Ende geht, und eine neue noch nicht geboren wurde. Du stehst in diesem Zwischenraum. Das ist der ungemütlichste, aber auch der kraftvollste Ort."},
+       {h:"Was Dich zurückhält",t:"Was Euch blockiert, ist nicht mangelnde Liebe. Es sind Muster, die sich eingeschlichen haben. Reaktionen, die automatisch ablaufen. Verletzungen, die nie wirklich geheilt wurden. Diese Muster arbeiten im Verborgenen und bestimmen, wie nah Ihr Euch wirklich kommt."},
+       {h:"Dein nächster Schritt",t:"Stell Dir vor, Ihr steht beide an einem Fluss. Das alte Ufer liegt hinter Euch. Das neue ist noch nicht greifbar. Aber die Brücke existiert. Sie braucht nur jemanden, der anfängt, sie zu bauen. Meistens beginnt das bei einer Person. Das könntest Du sein."}
+     ],
+     ctaTitle:"Du hast den ersten Schritt bereits gemacht.",
+     cta:"Du hast Dir heute Zeit genommen, ehrlich hinzuschauen. Das ist keine Selbstverständlichkeit. Und es zeigt mir, dass Du bereit bist, wirklich etwas zu verändern.\n\nDeine Beziehung hat Potenzial. Aber Potenzial allein verändert nichts. Es braucht den richtigen Rahmen, die richtige Begleitung und einen Weg, der auf Energieebene ansetzt, nicht nur am Verhalten.\n\nIn einem kostenfreien 15-Minuten-Gespräch mit mir schauen wir gemeinsam, wo Du gerade wirklich stehst, was Dich blockiert und welcher nächste Schritt für Dich wirklich sinnvoll ist. Kein Druck. Keine Floskeln. Nur ein ehrliches Gespräch zwischen zwei Frauen.\n\nDu hast Dich genug alleine durchgekämpft. Lass uns gemeinsam schauen, was möglich ist."
+  },
+  W:{badge:"Du stehst an einem Wendepunkt",title:"Klarheit ist jetzt Deine wichtigste Aufgabe.",
+     sections:[
+       {h:"Was Deine Antworten zeigen",t:"Du lebst gerade in einem Schwebezustand. Nichts ist klar entschieden, nichts ist wirklich beendet. Du schwankst zwischen Hoffnung und Erschöpfung, zwischen Bleiben und Gehen. Dieser Zustand ist einer der anstrengendsten, die es gibt."},
+       {h:"Was gerade wirklich passiert",t:"Ein Wendepunkt ist kein Problem. Er ist eine Einladung. Er sagt Dir: Das, was bisher war, funktioniert nicht mehr. Etwas Neues will entstehen. Was Du gerade am meisten brauchst, ist keine Entscheidung aus dem Verstand, sondern Klarheit aus der Tiefe."},
+       {h:"Was Dich zurückhält",t:"Du versuchst, die Situation mit dem Kopf zu lösen. Du analysierst, wägst ab, sprichst mit Freundinnen, schläfst drüber. Aber echte Klarheit kommt nicht durch mehr Denken. Sie kommt, wenn Du aufhörst, die Kontrolle zu suchen."},
+       {h:"Dein nächster Schritt",t:"Stell Dir vor, der Nebel lichtet sich. Nicht weil Du eine Entscheidung erzwungen hast, sondern weil Du endlich aufgehört hast zu kämpfen. In dieser Stille liegt Deine Antwort. Sie war immer da."}
+     ],
+     ctaTitle:"Dieser Schwebezustand hat ein Ende verdient.",
+     cta:"Du weißt selbst, wie erschöpfend es ist, täglich zwischen Hoffen und Aufgeben zu pendeln. Diese Unklarheit kostet Dich Energie, Schlaf, Lebensfreude.\n\nIch habe mit vielen Frauen gearbeitet, die genau an diesem Punkt standen. Der Unterschied zwischen denen, die Klarheit gefunden haben, und denen, die weiter im Kreis laufen? Sie haben aufgehört, alleine nach der Antwort zu suchen.\n\nIn einem kostenfreien Gespräch mit mir bekommst Du keine Ratschläge und keine fertigen Antworten. Du bekommst den Raum, in dem Deine eigene Klarheit entstehen kann. Schneller als Du denkst. Tiefer als Du erwartest.\n\nDu verdienst Klarheit. Nicht irgendwann. Jetzt."
+  },
+  S:{badge:"Du brauchst zuerst Dich selbst",title:"Bevor die Beziehung heilen kann, beginnt es bei Dir.",
+     sections:[
+       {h:"Was Deine Antworten zeigen",t:"In allem, was Du geteilt hast, klingt ein rotes Thema durch: Du hast Dich selbst verloren. Du weißt kaum noch, was Du brauchst. Du stellst Dich zurück, Du machst Dich kleiner, Du passt Dich an. Und irgendwann fragt sich Dein Innerstes: Wo bin ich eigentlich noch?"},
+       {h:"Was gerade wirklich passiert",t:"Keine Beziehung kann auf Dauer gedeihen, wenn eine Person darin aufgehört hat, sie selbst zu sein. Wenn Du Dich selbst verlierst, verliert auch Eure Verbindung ihre Quelle. Der Weg zurück zur Beziehung führt deshalb zuerst zu Dir."},
+       {h:"Was Dich zurückhält",t:"Du glaubst vielleicht, dass Selbstfürsorge egoistisch ist. Aber das Gegenteil ist wahr: Die stärkste Frau in einer Beziehung ist die, die weiß, wer sie ist. Diese Frau bist Du, wenn Du den Mut hast, zu ihr zurückzufinden."},
+       {h:"Dein nächster Schritt",t:"Stell Dir vor, Du hältst inne. Mitten im Alltag, mitten im Schmerz. Und Du fragst Dich zum ersten Mal seit langer Zeit: Was brauche ich? Nicht er. Nicht die Beziehung. Ich. Diese Frage ist der Anfang von allem."}
+     ],
+     ctaTitle:"Du hast Dich lange genug zurückgestellt.",
+     cta:"Weißt Du, was mich an Deinen Antworten berührt hat? Du hast nicht aufgehört zu fühlen. Du hast nur aufgehört, Dir selbst zuzuhören.\n\nDer Weg zurück zu Dir ist kein langer Weg. Er beginnt mit einem einzigen ehrlichen Gespräch, in dem Du nicht funktionieren, nicht stark sein und nicht erklären musst. In dem Du einfach Du sein darfst.\n\nGenau das biete ich Dir an. In einem kostenfreien 15-Minuten-Gespräch schauen wir gemeinsam, was Du gerade wirklich brauchst.\n\nDu hast so lange für andere gesorgt. Es ist Zeit, dass jemand für Dich da ist."
+  },
+  L:{badge:"Es könnte Zeit sein loszulassen",title:"Manchmal ist Loslassen der mutigste Akt der Liebe.",
+     sections:[
+       {h:"Was Deine Antworten zeigen",t:"Was Du geteilt hast, trägt eine stille Schwere. Die Verbindung fühlt sich abgeschnitten an. Die Hoffnung schwindet. Du hast versucht, Du hast gehofft, Du hast ausgehalten. Und irgendwo tief in Dir weißt Du vielleicht schon, was das bedeutet."},
+       {h:"Was gerade wirklich passiert",t:"Loslassen bedeutet nicht, dass die Liebe falsch war. Es bedeutet, dass Du ehrlich genug bist, das Ende eines Kapitels anzuerkennen. Manche Beziehungen bringen uns bis zu einem bestimmten Punkt, und dann ist ihre Aufgabe erfüllt. Das ist keine Niederlage."},
+       {h:"Was Dich zurückhält",t:"Schuldgefühle. Angst vor dem Alleinsein. Die gemeinsame Geschichte. All das ist real und verdient Mitgefühl. Aber keines davon ist ein Grund, in einer Verbindung zu bleiben, die Dich innerlich kleiner macht als Du bist."},
+       {h:"Dein nächster Schritt",t:"Stell Dir vor, Du legst eine schwere Last ab. Nicht weil jemand sie Dir abnimmt, sondern weil Du entschieden hast, dass Du sie nicht mehr alleine trägst. Was danach kommt, ist keine Leere. Es ist Raum. Für Dich. Für Dein Leben."}
+     ],
+     ctaTitle:"Was nach dem Loslassen kommt, ist nicht Leere.",
+     cta:"Loslassen ist keine Niederlage. Es ist eine der mutigsten Entscheidungen, die eine Frau treffen kann. Und es ist ein Prozess, der Begleitung verdient, keine Einsamkeit.\n\nIch habe Frauen durch genau diesen Moment begleitet. Den Moment, in dem die Erschöpfung größer wird als die Angst. Den Moment, in dem sie aufhören zu warten und anfangen, ihr eigenes Leben zurückzufordern.\n\nWas danach entsteht, ist oft das Schönste, was sie je erlebt haben. Nicht weil alles perfekt wird, sondern weil sie endlich wieder sie selbst sind.\n\nIn einem kostenfreien Gespräch mit mir schauen wir gemeinsam, welcher nächste Schritt sich für Dich wirklich richtig anfühlt. Ohne Druck. Mit Würde."
+  }
+};
+
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active');}
+
+function submitData(){
+  var n=document.getElementById('d-name').value.trim();
+  if(!n){document.getElementById('d-err').style.display='block';return;}
+  userName=n;currentQ=0;answers=[];scores={P:0,W:0,S:0,L:0};
+  show('s1');renderQ(null);
+}
+
+// mirrorText = Text der Spiegelung zur VORHERIGEN Antwort (oder null bei Frage 1)
+function renderQ(mirrorText){
+  var q=questions[currentQ];
+
+  document.getElementById('qnum').textContent='Frage '+(currentQ+1)+' von '+questions.length;
+  document.getElementById('pbar').style.width=(((currentQ+1)/questions.length)*100)+'%';
+  document.getElementById('back-btn').style.visibility=currentQ>0?'visible':'hidden';
+
+  // 1. Spiegelung zur vorherigen Antwort (oben)
+  var mb=document.getElementById('mirror-box');
+  if(mirrorText){
+    document.getElementById('mirror-text').textContent=mirrorText;
+    mb.classList.add('show');
+  } else {
+    mb.classList.remove('show');
+  }
+
+  // 2. Neue Frage
+  document.getElementById('qtext').textContent=q.text;
+
+  // 3. Antwortmöglichkeiten
+  var area=document.getElementById('ans-area');area.innerHTML='';
+  if(q.type==='choice'){
+    q.answers.forEach(function(a,i){
+      var btn=document.createElement('button');
+      btn.className='ans-btn';
+      btn.textContent=a.t;
+      btn.onclick=function(){selectChoice(i,a.s);};
+      area.appendChild(btn);
+    });
+  } else {
+    var lbl=document.createElement('div');lbl.className='open-label';lbl.textContent='Deine Antwort:';
+    var ta=document.createElement('textarea');ta.className='open-input';
+    ta.placeholder='Schreibe, was Dir in den Sinn kommt. Es gibt keine falsche Antwort.';
+    var hint=document.createElement('div');hint.className='char-hint';
+    hint.textContent='Mindestens ein paar Sätze, damit Deine Auswertung wirklich zu Dir passt.';
+    var btn=document.createElement('button');btn.className='btn-primary';btn.textContent='Weiter';
+    btn.onclick=function(){
+      if(ta.value.trim().length<MIN_CHARS){
+        hint.textContent='Bitte schreib ein bisschen mehr, damit Deine Auswertung wirklich individuell wird.';
+        hint.className='char-hint warn';return;
+      }
+      answers[currentQ]=ta.value.trim();
+      advance(q.mirror);
+    };
+    area.appendChild(lbl);area.appendChild(ta);area.appendChild(hint);area.appendChild(btn);
+  }
+}
+
+function selectChoice(idx,s){
+  if(answers[currentQ]!==undefined){
+    scores[questions[currentQ].answers[answers[currentQ]].s]=Math.max(0,scores[questions[currentQ].answers[answers[currentQ]].s]-1);
+  }
+  answers[currentQ]=idx;scores[s]++;
+  var mirrorForNext=questions[currentQ].mirror[idx];
+  setTimeout(function(){advance(mirrorForNext);},300);
+}
+
+function advance(mirrorText){
+  if(currentQ<questions.length-1){
+    currentQ++;
+    renderQ(mirrorText);
+    window.scrollTo({top:0,behavior:'smooth'});
+  } else {
+    generateReport();
+  }
+}
+
+function goBack(){
+  if(currentQ>0){
+    if(questions[currentQ-1].type==='choice'&&answers[currentQ-1]!==undefined){
+      scores[questions[currentQ-1].answers[answers[currentQ-1]].s]=Math.max(0,scores[questions[currentQ-1].answers[answers[currentQ-1]].s]-1);
+      answers[currentQ-1]=undefined;
+    }
+    currentQ--;renderQ(null);
+  }
+}
+
+function generateReport(){
+  show('s2');
+  var msgs=["Deine Antworten werden analysiert...","Deine Beziehungsdynamik wird sichtbar...","Deine persönliche Auswertung entsteht..."];
+  var mi=0;
+  var iv=setInterval(function(){mi++;if(mi<msgs.length)document.getElementById('loading-text').textContent=msgs[mi];},1800);
+  setTimeout(function(){clearInterval(iv);buildReport();},5400);
+}
+
+function buildReport(){
+  var winner=Object.entries(scores).sort(function(a,b){return b[1]-a[1];})[0][0];
+  var p=profiles[winner];
+  document.getElementById('rep-badge').textContent=p.badge;
+  document.getElementById('rep-title').textContent=userName+', '+p.title;
+  var body=document.getElementById('rep-body');body.innerHTML='';
+  p.sections.forEach(function(sec){
+    var div=document.createElement('div');div.className='report-section';
+    var h=document.createElement('div');h.className='report-section-title';h.textContent=sec.h;
+    var t=document.createElement('p');t.className='report-body';t.textContent=sec.t;
+    var d=document.createElement('div');d.className='divider';
+    div.appendChild(h);div.appendChild(t);body.appendChild(div);body.appendChild(d);
+  });
+  document.getElementById('cta-title').textContent=p.ctaTitle;
+  var ctaEl=document.getElementById('cta-text');ctaEl.innerHTML='';
+  p.cta.split('\n\n').forEach(function(para){
+    var el=document.createElement('p');el.className='report-body';el.style.marginBottom='1rem';el.textContent=para;
+    ctaEl.appendChild(el);
+  });
+  show('s3');
+}
+
+function restart(){
+  currentQ=0;answers=[];scores={P:0,W:0,S:0,L:0};
+  document.getElementById('d-name').value='';
+  show('s0');
+}
+</script>
+</body>
+</html>
